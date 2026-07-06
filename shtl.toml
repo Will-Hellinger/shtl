@@ -1,0 +1,20 @@
+env_file = ".env"
+
+[remote]
+host = "${HOST}"
+path = "${PROJECT_DIR}"
+verify_host_key = true
+
+
+[sync]
+gitignore = true
+exclude = [".git", ".gitignore", "shtl", ".shtl"]
+
+
+[tools]
+required = ["go", "make"]
+
+
+[build]
+command = "make build"
+artifacts = ["shtl"]

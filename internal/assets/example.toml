@@ -1,0 +1,70 @@
+# shtl.toml — full configuration reference
+
+# Every option is shown below. Uncomment and edit what you need.
+# Required fields are marked with [required].
+
+# Path to a .env file to load before expanding variables in this config.
+# KEY=value pairs are set in the process environment (no export needed).
+# Variables already set in your shell take precedence.
+# env_file = ".env"
+
+
+[remote]
+# [required] Remote host in user@host format.
+# host = "builder@build.internal"
+
+# SSH port. Default: 22.
+# port = 22
+
+# [required] Working directory on the remote. Created automatically if it doesn't exist.
+# path = "~/projects/myproject"
+
+# Path to your SSH private key. Supports ${ENV_VAR} expansion.
+# Falls back to SSH agent if omitted. Password auth is never attempted.
+# ssh_key = "${SHTL_SSH_KEY}"
+
+# Verify the remote host key against ~/.ssh/known_hosts. Default: true.
+# Set to false for ephemeral or cloud hosts where the key changes on each boot.
+# verify_host_key = true
+
+
+[sync]
+# Respect .gitignore patterns when deciding what to sync.
+# gitignore = true
+
+# Additional paths to exclude. Supports glob patterns.
+# Matched against each path component, so "target" matches any nested target/ directory.
+# exclude = [".git", "dist"]
+
+
+[tools]
+# Tools that must exist on the remote. shtl aborts before building if any are missing.
+# required = ["cargo", "docker", "python3", "go"]
+
+# Tools that should exist on the remote. shtl warns but continues if any are missing.
+# optional = ["time", "watchexec"]
+
+
+[env]
+# Environment variable names to read from your local shell and forward to the remote.
+# pass = ["RUST_BACKTRACE", "DEBUG", "CUSTOM_VAR"]
+
+# Environment variables to always set on the remote, regardless of local env.
+# set = { CI = "true", BUILD_TARGET = "x86_64-unknown-linux-gnu" }
+
+
+[build]
+# Command to run on the remote for building.
+# command = "make"
+
+# Paths to pull back from the remote after a successful build.
+# Relative to remote.path.
+# artifacts = ["target/release/myapp", "target/release/myapp.d"]
+
+
+[serve]
+# Command to run on the remote for serving.
+# command = "go run"
+
+# Local ports to forward to the same port on the remote while serving.
+# ports = [8080, 3000]
