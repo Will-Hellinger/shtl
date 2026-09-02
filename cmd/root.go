@@ -3,6 +3,9 @@ package cmd
 import (
 	"fmt"
 	"os"
+	"os/signal"
+	"strings"
+	"syscall"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -26,7 +29,31 @@ func Execute() {
 
 func init() {
 	rootCmd.PersistentFlags().BoolVarP(&verbose, "verbose", "v", false, "show detailed output")
-	rootCmd.AddCommand(syncCmd, buildCmd, serveCmd, checkCmd, configCmd)
+	rootCmd.AddCommand(syncCmd, buildCmd, runCmd, serveCmd, checkCmd, configCmd)
+}
+
+// setArgEnv exposes CLI positional args as shtlarg1, shtlarg2, ... and shtlargs
+func setArgEnv(args []string) {
+	quoted := make([]string, len(args))
+	for i, a := range args {
+		quoted[i] = runner.Shellescape(a)
+		os.Setenv(fmt.Sprintf("shtlarg%d", i+1), quoted[i]) //nolint:errcheck
+	}
+	os.Setenv("shtlargs", strings.Join(quoted, " ")) //nolint:errcheck
+}
+
+// handleInterrupt closes client on SIGINT/SIGTERM so a blocked remote command
+func handleInterrupt(client *ssh.Client, cleanup func()) {
+	sig := make(chan os.Signal, 1)
+	signal.Notify(sig, syscall.SIGINT, syscall.SIGTERM)
+	go func() {
+		<-sig
+		fmt.Println("\nstopping...")
+		if cleanup != nil {
+			cleanup()
+		}
+		client.Close()
+	}()
 }
 
 func loadConfig() *config.Config {

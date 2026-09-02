@@ -32,7 +32,7 @@ func Push(client *ssh.Client, localDir, remotePath, remoteKey string, exclude []
 	stampCh := make(chan bool, 1)
 	if !force && len(st.Files) > 0 {
 		go func() {
-			stampPath := shellescape(filepath.ToSlash(filepath.Join(remotePath, remoteStamp)))
+			stampPath := Shellescape(filepath.ToSlash(filepath.Join(remotePath, remoteStamp)))
 			stampCh <- runExec(client, "test -f "+stampPath) == nil
 		}()
 	} else {

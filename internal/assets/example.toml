@@ -55,6 +55,10 @@
 
 [build]
 # Command to run on the remote for building.
+# Args passed to `shtl build` are available for interpolation:
+# ${shtlarg1}, ${shtlarg2}, ... for individual positional args,
+# ${shtlargs} for all of them space-joined.
+# Each is already shell-quoted. Don't wrap the placeholder in your own quotes.
 # command = "make"
 
 # Paths to pull back from the remote after a successful build.
@@ -64,7 +68,20 @@
 
 [serve]
 # Command to run on the remote for serving.
+# Args passed to `shtl serve` are available for interpolation:
+# ${shtlarg1}, ${shtlarg2}, ... for individual positional args,
+# ${shtlargs} for all of them space-joined.
+# Each is already shell-quoted. Don't wrap the placeholder in your own quotes.
 # command = "go run"
 
 # Local ports to forward to the same port on the remote while serving.
 # ports = [8080, 3000]
+
+
+[run]
+# Command to run on the remote. Useful for interpreted languages
+# Args passed to `shtl run` are available for interpolation:
+# ${shtlarg1}, ${shtlarg2}, ... for individual positional args,
+# ${shtlargs} for all of them space-joined.
+# Each is already shell-quoted. Don't wrap the placeholder in your own quotes.
+# command = "python3 main.py"

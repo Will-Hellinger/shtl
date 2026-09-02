@@ -11,9 +11,11 @@ import (
 )
 
 var serveCmd = &cobra.Command{
-	Use:   "serve",
-	Short: "Sync and serve on the remote with local port forwarding",
+	Use:   "serve [args...]",
+	Short: "Sync and serve on the remote with local port forwarding, passing args through to serve.command",
 	RunE: func(cmd *cobra.Command, args []string) error {
+		setArgEnv(args)
+
 		cfg := loadConfig()
 
 		if cfg.Serve.Command == "" {

@@ -12,7 +12,7 @@ exclude = [".git", ".gitignore", "shtl", ".shtl"]
 
 
 [tools]
-required = ["go", "make"]
+required = ["go", "make", "git"]
 
 
 [build]

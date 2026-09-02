@@ -13,9 +13,11 @@ import (
 var buildForce bool
 
 var buildCmd = &cobra.Command{
-	Use:   "build",
-	Short: "Sync, build on the remote, and pull artifacts",
+	Use:   "build [args...]",
+	Short: "Sync, build on the remote, and pull artifacts, passing args through to build.command",
 	RunE: func(cmd *cobra.Command, args []string) error {
+		setArgEnv(args)
+
 		cfg := loadConfig()
 
 		if cfg.Build.Command == "" {
@@ -24,6 +26,7 @@ var buildCmd = &cobra.Command{
 
 		client := dial(cfg)
 		defer client.Close()
+		handleInterrupt(client, nil)
 
 		cwd, err := os.Getwd()
 		if err != nil {
@@ -55,26 +58,25 @@ var buildCmd = &cobra.Command{
 		buildErr := runner.RunCommand(client, cfg.Remote.Path, cfg.Build.Command, os.Stdout, os.Stderr, env)
 		fmt.Printf("build done (%s)\n", time.Since(t).Round(time.Millisecond))
 
-		if len(cfg.Build.Artifacts) > 0 {
-			pr := <-pullClientCh
-			if pr.sc != nil {
-				defer pr.sc.Close()
-			}
-			if buildErr != nil {
-				return buildErr
-			}
-			if pr.err != nil {
-				return fmt.Errorf("pull sftp: %w", pr.err)
-			}
-			fmt.Println("pulling artifacts")
-			t2 := time.Now()
-			if err := runner.Pull(pr.sc, cfg.Remote.Path, cfg.Build.Artifacts, cwd, verbose); err != nil {
-				return fmt.Errorf("pull: %w", err)
-			}
-			fmt.Printf("pull done (%s)\n", time.Since(t2).Round(time.Millisecond))
-		} else if buildErr != nil {
+		if buildErr != nil {
 			return buildErr
+		} else if len(cfg.Build.Artifacts) == 0 {
+			return nil
 		}
+
+		pr := <-pullClientCh
+		if pr.sc != nil {
+			defer pr.sc.Close()
+		}
+		if pr.err != nil {
+			return fmt.Errorf("pull sftp: %w", pr.err)
+		}
+		fmt.Println("pulling artifacts")
+		t2 := time.Now()
+		if err := runner.Pull(pr.sc, cfg.Remote.Path, cfg.Build.Artifacts, cwd, verbose); err != nil {
+			return fmt.Errorf("pull: %w", err)
+		}
+		fmt.Printf("pull done (%s)\n", time.Since(t2).Round(time.Millisecond))
 
 		return nil
 	},

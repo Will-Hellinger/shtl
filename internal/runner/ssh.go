@@ -5,6 +5,7 @@ import (
 	"io"
 	"net"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
@@ -31,7 +32,7 @@ func Connect(cfg *config.Config) (*ssh.Client, error) {
 		HostKeyCallback: hostKeyCallback,
 	}
 
-	addr := fmt.Sprintf("%s:%d", cfg.Host, cfg.Remote.Port)
+	addr := net.JoinHostPort(cfg.Host, strconv.Itoa(cfg.Remote.Port))
 
 	tcpConn, err := net.DialTimeout("tcp", addr, 30*time.Second)
 	if err != nil {
@@ -110,7 +111,7 @@ func RunCommand(client *ssh.Client, workDir, command string, stdout, stderr io.W
 
 	var cmd string
 	if workDir != "" {
-		cmd = fmt.Sprintf("cd %s && %s", shellescape(workDir), command)
+		cmd = fmt.Sprintf("cd %s && %s", Shellescape(workDir), command)
 	} else {
 		cmd = command
 	}
@@ -167,7 +168,7 @@ func EnsureRemoteDirs(client *ssh.Client, dirs []string) error {
 	}
 	args := make([]string, len(dirs))
 	for i, d := range dirs {
-		args[i] = shellescape(d)
+		args[i] = Shellescape(d)
 	}
 	return runExec(client, "mkdir -p "+strings.Join(args, " "))
 }
@@ -183,7 +184,7 @@ func RemoveRemoteFiles(client *ssh.Client, files []string) error {
 		files = files[n:]
 		args := make([]string, len(batch))
 		for i, f := range batch {
-			args[i] = shellescape(f)
+			args[i] = Shellescape(f)
 		}
 		if err := runExec(client, "rm -f "+strings.Join(args, " ")); err != nil {
 			return err
@@ -201,7 +202,7 @@ func runExec(client *ssh.Client, cmd string) error {
 	return sess.Run(cmd)
 }
 
-func shellescape(s string) string {
+func Shellescape(s string) string {
 	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }
 

@@ -13,7 +13,7 @@ func RemotePathExists(client *ssh.Client, path string) (bool, error) {
 	}
 	defer sess.Close()
 
-	err = sess.Run("test -e " + shellescape(path))
+	err = sess.Run("test -e " + Shellescape(path))
 	if err != nil {
 		return false, nil
 	}

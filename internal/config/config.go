@@ -43,6 +43,10 @@ type Serve struct {
 	Ports   []int  `toml:"ports"`
 }
 
+type Run struct {
+	Command string `toml:"command"`
+}
+
 type Config struct {
 	EnvFile string `toml:"env_file"`
 	Remote  Remote `toml:"remote"`
@@ -51,6 +55,7 @@ type Config struct {
 	Env     Env    `toml:"env"`
 	Build   Build  `toml:"build"`
 	Serve   Serve  `toml:"serve"`
+	Run     Run    `toml:"run"`
 
 	User string
 	Host string
@@ -176,6 +181,7 @@ func expand(cfg *Config) {
 	cfg.Remote.SSHKey = e(cfg.Remote.SSHKey)
 	cfg.Build.Command = e(cfg.Build.Command)
 	cfg.Serve.Command = e(cfg.Serve.Command)
+	cfg.Run.Command = e(cfg.Run.Command)
 	for i, v := range cfg.Build.Artifacts {
 		cfg.Build.Artifacts[i] = e(v)
 	}
