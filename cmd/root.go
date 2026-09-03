@@ -34,7 +34,6 @@ func init() {
 	rootCmd.AddCommand(syncCmd, buildCmd, runCmd, serveCmd, checkCmd, configCmd)
 }
 
-// setArgEnv exposes CLI positional args as shtlarg1, shtlarg2, ... and shtlargs
 func setArgEnv(args []string) {
 	quoted := make([]string, len(args))
 	for i, a := range args {
@@ -44,7 +43,6 @@ func setArgEnv(args []string) {
 	os.Setenv("shtlargs", strings.Join(quoted, " ")) //nolint:errcheck
 }
 
-// handleInterrupt closes client on SIGINT/SIGTERM so a blocked remote command
 func handleInterrupt(client *ssh.Client, cleanup func()) {
 	sig := make(chan os.Signal, 1)
 	signal.Notify(sig, syscall.SIGINT, syscall.SIGTERM)

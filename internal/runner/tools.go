@@ -1,7 +1,6 @@
 package runner
 
 import (
-	"bytes"
 	"fmt"
 	"strings"
 
@@ -64,10 +63,6 @@ func probeVersion(client *ssh.Client, name string) string {
 	}
 	defer sess.Close()
 
-	var out bytes.Buffer
-	sess.Stdout = &out
-	sess.Stderr = &out
-
-	sess.Run(name + " --version 2>&1 | head -1") //nolint:errcheck
-	return strings.TrimSpace(out.String())
+	out, _ := sess.CombinedOutput(name + " --version 2>&1 | head -1")
+	return strings.TrimSpace(string(out))
 }
