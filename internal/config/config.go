@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 
 	"github.com/BurntSushi/toml"
@@ -47,15 +48,26 @@ type Run struct {
 	Command string `toml:"command"`
 }
 
+type Profile struct {
+	Remote Remote `toml:"remote"`
+	Sync   Sync   `toml:"sync"`
+	Tools  Tools  `toml:"tools"`
+	Env    Env    `toml:"env"`
+	Build  Build  `toml:"build"`
+	Serve  Serve  `toml:"serve"`
+	Run    Run    `toml:"run"`
+}
+
 type Config struct {
-	EnvFile string `toml:"env_file"`
-	Remote  Remote `toml:"remote"`
-	Sync    Sync   `toml:"sync"`
-	Tools   Tools  `toml:"tools"`
-	Env     Env    `toml:"env"`
-	Build   Build  `toml:"build"`
-	Serve   Serve  `toml:"serve"`
-	Run     Run    `toml:"run"`
+	EnvFile  string             `toml:"env_file"`
+	Remote   Remote             `toml:"remote"`
+	Sync     Sync               `toml:"sync"`
+	Tools    Tools              `toml:"tools"`
+	Env      Env                `toml:"env"`
+	Build    Build              `toml:"build"`
+	Serve    Serve              `toml:"serve"`
+	Run      Run                `toml:"run"`
+	Profiles map[string]Profile `toml:"profiles"`
 
 	User string
 	Host string
@@ -65,7 +77,30 @@ func (cfg *Config) RemoteKey() string {
 	return cfg.Remote.Host + ":" + cfg.Remote.Path
 }
 
-func Load() (*Config, error) {
+func (cfg *Config) applyProfile(p Profile) {
+	mergeNonZero(reflect.ValueOf(cfg).Elem(), reflect.ValueOf(p))
+}
+
+func mergeNonZero(dst, src reflect.Value) {
+	srcType := src.Type()
+	for i := 0; i < srcType.NumField(); i++ {
+		field := dst.FieldByName(srcType.Field(i).Name)
+		if !field.IsValid() || !field.CanSet() {
+			continue
+		}
+
+		value := src.Field(i)
+		if value.Kind() == reflect.Struct {
+			mergeNonZero(field, value)
+			continue
+		}
+		if !value.IsZero() {
+			field.Set(value)
+		}
+	}
+}
+
+func Load(profile string) (*Config, error) {
 	tomlPath, err := find()
 	if err != nil {
 		return nil, err
@@ -74,6 +109,14 @@ func Load() (*Config, error) {
 	var cfg Config
 	if _, err := toml.DecodeFile(tomlPath, &cfg); err != nil {
 		return nil, fmt.Errorf("parsing %s: %w", tomlPath, err)
+	}
+
+	if profile != "" {
+		p, ok := cfg.Profiles[profile]
+		if !ok {
+			return nil, fmt.Errorf("profile %q not found in %s", profile, tomlPath)
+		}
+		cfg.applyProfile(p)
 	}
 
 	if cfg.Sync.GitIgnore {

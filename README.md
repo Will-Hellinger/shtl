@@ -21,3 +21,6 @@ shtl sync              #push changed files to remote
 shtl check             #check connectivity and preview sync
 shtl config gen        #generate a shtl.toml
 ```
+
+Add `--profile <name>` (or `-p`, or set `$SHTL_PROFILE`) to any command to apply a `[profiles.<name>]`
+block from `shtl.toml` on top of the base config — e.g. `shtl build --profile gpu`.

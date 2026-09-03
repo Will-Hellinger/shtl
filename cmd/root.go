@@ -15,6 +15,7 @@ import (
 )
 
 var verbose bool
+var profileFlag string
 
 var rootCmd = &cobra.Command{
 	Use:   "shtl",
@@ -29,6 +30,7 @@ func Execute() {
 
 func init() {
 	rootCmd.PersistentFlags().BoolVarP(&verbose, "verbose", "v", false, "show detailed output")
+	rootCmd.PersistentFlags().StringVarP(&profileFlag, "profile", "p", "", "profile from shtl.toml to apply (falls back to $SHTL_PROFILE)")
 	rootCmd.AddCommand(syncCmd, buildCmd, runCmd, serveCmd, checkCmd, configCmd)
 }
 
@@ -57,7 +59,12 @@ func handleInterrupt(client *ssh.Client, cleanup func()) {
 }
 
 func loadConfig() *config.Config {
-	cfg, err := config.Load()
+	profile := profileFlag
+	if profile == "" {
+		profile = os.Getenv("SHTL_PROFILE")
+	}
+
+	cfg, err := config.Load(profile)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "error: %v\n", err)
 		os.Exit(1)

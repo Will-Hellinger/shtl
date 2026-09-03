@@ -85,3 +85,12 @@
 # ${shtlargs} for all of them space-joined.
 # Each is already shell-quoted. Don't wrap the placeholder in your own quotes.
 # command = "python3 main.py"
+
+
+# Profiles override any of the sections above for a given invocation:
+# `shtl build --profile example` (or SHTL_PROFILE=example shtl build) applies
+# [profiles.example.*] on top of the base config. Omitted fields, and profiles
+# not selected, are left untouched. Only set what a profile actually changes.
+# [profiles.example.remote]
+# host = "builder@example-box.internal"
+# path = "~/projects/myproject-example"
